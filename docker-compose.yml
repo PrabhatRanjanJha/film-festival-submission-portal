@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: filmfest
+      POSTGRES_USER: filmfest
+      POSTGRES_PASSWORD: filmfest123
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U filmfest -d filmfest"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/filmfest
+      DB_USERNAME: filmfest
+      DB_PASSWORD: filmfest123
+      JWT_SECRET: compose-demo-secret-change-me-0123456789
+    volumes:
+      - posters:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  posters:
